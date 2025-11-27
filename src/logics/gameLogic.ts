@@ -39,7 +39,6 @@ export const initBalloonGame = async (
     return;
   }
 
-  // Create clouds
   const cloudsContainer = new PIXI.Container();
   app.stage.addChild(cloudsContainer);
 
@@ -52,10 +51,8 @@ export const initBalloonGame = async (
     cloudsContainer.addChild(cloud);
   }
 
-  // Create balloon
   const { balloonContainer, balloon } = createBalloon(app);
 
-  // variables
   let currentHeight = 0;
   let currentScore = 0;
   let wiggleTime = 0;
@@ -66,48 +63,38 @@ export const initBalloonGame = async (
   let isPopped = false;
   let isLanded = false;
 
-  // Game loop
   app.ticker.add(() => {
     if (!isGameActive) return;
 
-    // Update height
     currentHeight += BALLOON_SPEED;
     currentScore = Math.floor(currentHeight * 10);
 
     setScore(currentScore);
-    setHeight(Math.min(currentHeight, MAX_HEIGHT));
+    setHeight(currentHeight);
 
-    // Move balloon up
     balloonContainer.y = app.screen.height - BALLOON_OFFSET - currentHeight * 5;
 
-    // Wiggle effect
     wiggleTime += 0.05;
     balloonContainer.x = app.screen.width / 2 + Math.sin(wiggleTime) * 15;
 
-    // Scroll clouds down
     cloudsContainer.children.forEach((cloud) => {
       cloud.y += 0.5;
 
-      // if cloud is off, create new random positioned cloud
       if (cloud.y > app.screen.height + 100) {
         cloud.y = -100;
         cloud.x = Math.random() * app.screen.width;
       }
     });
 
-    // Check for danger zone
     if (currentHeight > DANGER_ZONE) {
       setIsDanger(true);
-      // shaking effect in danger zone
       balloonContainer.rotation = (Math.random() - 0.5) * 0.1;
     }
 
-    // Random pop event
     if (currentHeight >= randomPopHeight && !isPopped && !isLanded) {
       isPopped = true;
       isGameActive = false;
 
-      // Balloon pop animation
       balloon.clear();
       balloon
         .circle(-20, -10, 15)
@@ -120,7 +107,6 @@ export const initBalloonGame = async (
     }
   });
 
-  // Expose controls
   (window as any).startGame = () => {
     currentHeight = 0;
     currentScore = 0;

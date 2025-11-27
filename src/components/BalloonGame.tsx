@@ -42,13 +42,6 @@ const BalloonGame = () => {
     };
 
     initApp();
-
-    return () => {
-      if (appRef.current) {
-        appRef.current.destroy(true, { children: true });
-        appRef.current = null;
-      }
-    };
   }, []);
 
   const handleStart = () => {
